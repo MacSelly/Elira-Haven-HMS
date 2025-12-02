@@ -9,14 +9,15 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(helmet());
+app.use(helmet({
+    contentSecurityPolicy: false, // Disable for development
+}));
 app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
 
-// Routes
+// API Routes (must come before static files)
 const authRoutes = require('./routes/authRoutes');
 const roomRoutes = require('./routes/roomRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
@@ -30,6 +31,11 @@ app.use('/api/payments', paymentRoutes);
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', message: 'Server is running' });
 });
+
+// Serve static files from public directory
+app.use(express.static(path.join(__dirname, 'public'), {
+    index: 'index.html'
+}));
 
 // Error handling middleware
 app.use((err, req, res, next) => {
