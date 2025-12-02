@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elira Haven | Luxury Hotel & Resort</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">Elira Haven</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="rooms.html">Rooms</a></li>
+                    <li><a href="#">Dining</a></li>
+                    <li><a href="#">Spa</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li id="auth-link"><a href="login.html" class="btn-outline" style="padding: 8px 20px;">Login</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Experience Luxury & Serenity</h1>
+            <p>Escape to a world of comfort and elegance at Elira Haven. Your perfect getaway awaits.</p>
+            <a href="rooms.html" class="btn">Book Your Stay</a>
+        </div>
+    </section>
+
+    <section class="featured-rooms">
+        <div class="container">
+            <div class="section-title">
+                <h2>Featured Rooms</h2>
+                <p>Discover our handpicked selection of luxury accommodations designed for your ultimate comfort.</p>
+            </div>
+            <div class="rooms-grid" id="featured-rooms-container">
+                <!-- Rooms will be loaded here dynamically -->
+                <div style="text-align: center; width: 100%;">Loading rooms...</div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="rooms.html" class="btn btn-outline">View All Rooms</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h3>Elira Haven</h3>
+                    <p>A sanctuary of luxury and peace. We provide the best experience for our guests with top-notch amenities and services.</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Careers</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Contact Us</h3>
+                    <p>123 Luxury Lane, Paradise City</p>
+                    <p>+1 (555) 123-4567</p>
+                    <p>info@elirahaven.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Elira Haven. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Simple script to load featured rooms on home page
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/rooms');
+                const rooms = await response.json();
+                const container = document.getElementById('featured-rooms-container');
+                
+                if (rooms.length > 0) {
+                    container.innerHTML = rooms.slice(0, 3).map(room => {
+                        // Parse images if string, or use default
+                        let image = 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80';
+                        if (room.images) {
+                            try {
+                                const imgs = typeof room.images === 'string' ? JSON.parse(room.images) : room.images;
+                                if (imgs.length > 0) image = imgs[0];
+                            } catch (e) {}
+                        }
+
+                        return `
+                            <div class="room-card">
+                                <div class="room-img">
+                                    <img src="${image}" alt="${room.name}">
+                                </div>
+                                <div class="room-info">
+                                    <h3>${room.name}</h3>
+                                    <div class="room-price">$${room.price} / night</div>
+                                    <div class="room-features">
+                                        <span>${room.capacity} Guests</span>
+                                        <span>${room.type}</span>
+                                    </div>
+                                    <a href="room-details.html?id=${room.id}" class="btn-outline" style="display: block; text-align: center; padding: 10px;">View Details</a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<p>No rooms available at the moment.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading rooms:', error);
+                document.getElementById('featured-rooms-container').innerHTML = '<p>Failed to load rooms.</p>';
+            }
+        });
+    </script>
+</body>
+</html>

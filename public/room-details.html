@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Details | Elira Haven</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .room-header {
+            height: 60vh;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .room-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.8));
+        }
+
+        .room-title {
+            position: relative;
+            color: #fff;
+            padding-bottom: 3rem;
+            width: 100%;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            padding: 4rem 0;
+        }
+
+        .booking-card {
+            background: #fff;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 100px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .amenities-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .amenity-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header style="background-color: var(--primary-color);">
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">Elira Haven</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="rooms.html">Rooms</a></li>
+                    <li><a href="#">Dining</a></li>
+                    <li><a href="#">Spa</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li id="auth-link"><a href="login.html" class="btn-outline" style="padding: 8px 20px;">Login</a>
+                    </li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div id="room-content">
+        <div style="padding: 5rem; text-align: center;">Loading room details...</div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Elira Haven. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!roomId) {
+                window.location.href = 'rooms.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/rooms/${roomId}`);
+                if (!response.ok) throw new Error('Room not found');
+
+                const room = await response.json();
+                renderRoom(room);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('room-content').innerHTML = '<div class="container" style="padding: 5rem; text-align: center;"><h2>Room not found</h2><a href="rooms.html" class="btn">Back to Rooms</a></div>';
+            }
+        });
+
+        function renderRoom(room) {
+            let image = 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80';
+
+            // Handle both 'images' (array/JSON string) and 'image' (single string)
+            if (room.images) {
+                try {
+                    const imgs = typeof room.images === 'string' ? JSON.parse(room.images) : room.images;
+                    if (Array.isArray(imgs) && imgs.length > 0) image = imgs[0];
+                } catch (e) { }
+            } else if (room.image) {
+                image = room.image;
+            }
+
+            let amenitiesHtml = '';
+            if (room.amenities) {
+                try {
+                    const ams = typeof room.amenities === 'string' ? JSON.parse(room.amenities) : room.amenities;
+                    if (Array.isArray(ams)) {
+                        amenitiesHtml = ams.map(a => `
+                            <div class="amenity-item">
+                                <span>•</span> ${a}
+                            </div>
+                        `).join('');
+                    }
+                } catch (e) { }
+            }
+
+            const html = `
+                <section class="room-header" style="background-image: url('${image}');">
+                    <div class="container room-title">
+                        <h1>${room.name}</h1>
+                        <p style="font-size: 1.2rem; opacity: 0.9;">${room.type}</p>
+                    </div>
+                </section>
+
+                <div class="container">
+                    <div class="details-grid">
+                        <div class="room-description">
+                            <h2 style="margin-bottom: 1.5rem;">Description</h2>
+                            <p style="margin-bottom: 2rem; font-size: 1.1rem; color: #555;">${room.description}</p>
+
+                            <h2 style="margin-bottom: 1.5rem;">Amenities</h2>
+                            <div class="amenities-list">
+                                ${amenitiesHtml}
+                            </div>
+                        </div>
+
+                        <div class="booking-sidebar">
+                            <div class="booking-card">
+                                <h3 style="margin-bottom: 0.5rem;">Book this Room</h3>
+                                <div class="room-price" style="margin-bottom: 1.5rem;">$${room.price} <span style="font-size: 0.9rem; color: #666; font-weight: 400;">/ night</span></div>
+
+                                <form id="booking-form">
+                                    <div class="form-group">
+                                        <label>Check In</label>
+                                        <input type="date" id="checkIn" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Check Out</label>
+                                        <input type="date" id="checkOut" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Guests</label>
+                                        <select id="guests">
+                                            ${Array.from({ length: room.capacity }, (_, i) => `<option value="${i + 1}">${i + 1} Guest${i > 0 ? 's' : ''}</option>`).join('')}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Payment Method</label>
+                                        <select id="paymentMethod" onchange="togglePaymentFields()">
+                                            <option value="pay_at_hotel">Pay at Hotel</option>
+                                            <option value="momo">Mobile Money (MoMo)</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="momo-fields" style="display: none;">
+                                        <div class="form-group">
+                                            <label>MoMo Number</label>
+                                            <input type="tel" id="momoNumber" placeholder="024XXXXXXX">
+                                        </div>
+                                    </div>
+
+                                    <div id="price-breakdown" style="margin: 1.5rem 0; padding: 1rem; background: #f9f9f9; display: none;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                            <span>$${room.price} x <span id="nights-count">0</span> nights</span>
+                                            <span id="subtotal">$0</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; font-weight: 700; border-top: 1px solid #ddd; padding-top: 0.5rem;">
+                                            <span>Total</span>
+                                            <span id="total-price">$0</span>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn" style="width: 100%;" id="book-btn">Book Now</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('room-content').innerHTML = html;
+            setupBookingForm(room.price);
+        }
+
+        function togglePaymentFields() {
+            const method = document.getElementById('paymentMethod').value;
+            document.getElementById('momo-fields').style.display = method === 'momo' ? 'block' : 'none';
+            document.getElementById('book-btn').textContent = method === 'momo' ? 'Pay & Book' : 'Book Now';
+        }
+
+        function setupBookingForm(pricePerNight) {
+            const checkIn = document.getElementById('checkIn');
+            const checkOut = document.getElementById('checkOut');
+            const form = document.getElementById('booking-form');
+
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            checkIn.min = today;
+            checkOut.min = today;
+
+            // Initialize payment fields display
+            togglePaymentFields();
+
+            function updatePrice() {
+                if (checkIn.value && checkOut.value) {
+                    const start = new Date(checkIn.value);
+                    const end = new Date(checkOut.value);
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                    if (diffDays > 0) {
+                        document.getElementById('price-breakdown').style.display = 'block';
+                        document.getElementById('nights-count').textContent = diffDays;
+                        document.getElementById('subtotal').textContent = '$' + (diffDays * pricePerNight);
+                        document.getElementById('total-price').textContent = '$' + (diffDays * pricePerNight);
+                        return diffDays * pricePerNight;
+                    }
+                }
+                document.getElementById('price-breakdown').style.display = 'none';
+                return 0;
+            }
+
+            checkIn.addEventListener('change', updatePrice);
+            checkOut.addEventListener('change', updatePrice);
+            document.getElementById('paymentMethod').addEventListener('change', togglePaymentFields);
+
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    alert('Please login to book a room');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const totalPrice = updatePrice();
+                if (totalPrice <= 0) {
+                    alert('Invalid dates selected');
+                    return;
+                }
+
+                const paymentMethod = document.getElementById('paymentMethod').value;
+                const momoNumber = document.getElementById('momoNumber').value;
+
+                if (paymentMethod === 'momo' && !momoNumber) {
+                    alert('Please enter your MoMo number');
+                    return;
+                }
+
+                const btn = document.getElementById('book-btn');
+                const originalText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Processing...';
+
+                try {
+                    // 1. Create Booking
+                    const bookingData = {
+                        roomId: roomId,
+                        checkIn: checkIn.value,
+                        checkOut: checkOut.value,
+                        guests: document.getElementById('guests').value,
+                        totalPrice: totalPrice,
+                    };
+
+                    const res = await fetch('/api/bookings', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(bookingData)
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        throw new Error(data.message || 'Booking failed');
+                    }
+
+                    // 2. Process Payment if MoMo
+                    if (paymentMethod === 'momo') {
+                        const payRes = await fetch('/api/payments/momo', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                bookingId: data.bookingId,
+                                phoneNumber: momoNumber,
+                                amount: totalPrice
+                            })
+                        });
+
+                        const payData = await payRes.json();
+                        if (!payRes.ok) {
+                            alert('Booking created but payment failed: ' + payData.message);
+                            window.location.href = 'dashboard.html'; // Redirect even if payment failed, booking is still created
+                            return;
+                        }
+                    }
+
+                    alert('Booking successful!');
+                    window.location.href = 'dashboard.html';
+
+                } catch (error) {
+                    console.error(error);
+                    alert(error.message || 'Something went wrong');
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
